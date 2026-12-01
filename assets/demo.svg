@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" role="img" aria-label="skey demo: store a secret, reference it in .env, run a command whose output masks it, then claude runs a script through skey run without seeing the token">
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; fill: #cdd6f4; white-space: pre; }
+    .prompt { fill: #89b4fa; }
+    .cmd { fill: #cba6f7; }
+    .ref { fill: #f9e2af; }
+    .ok { fill: #a6e3a1; }
+    .note { fill: #6c7086; }
+    .tool { fill: #a6e3a1; }
+    .title { fill: #6c7086; font-size: 13px; }
+    .cover { fill: #1e1e2e; }
+
+    /* One 23s loop: the terminal, then claude. Everything hides at 96.5% and starts over. */
+    .l1 { animation: s0 23s infinite; }
+    .t1 { animation: type1 23s infinite; }
+    .n1 { animation: s9 23s infinite; }
+    .l2 { animation: s11 23s infinite; }
+    .l3 { animation: s15 23s infinite; }
+    .t3 { animation: type3 23s infinite; }
+    .n3 { animation: s20 23s infinite; }
+    .l4 { animation: s22 23s infinite; }
+    .l5 { animation: s27 23s infinite; }
+    .t5 { animation: type5 23s infinite; }
+    .n5 { animation: s38 23s infinite; }
+    .l6 { animation: s40 23s infinite; }
+    .c0 { animation: s45 23s infinite; }
+    .tc { animation: typec 23s infinite; }
+    .c1 { animation: s57 23s infinite; }
+    .c2 { animation: s62 23s infinite; }
+    .c3 { animation: s65 23s infinite; }
+    .c4 { animation: s69 23s infinite; }
+
+    @keyframes s0  { 0%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s9  { 0%, 8.51%  { opacity: 0 } 8.61%, 96.4%  { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s11 { 0%, 10.43% { opacity: 0 } 10.52%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s15 { 0%, 14.25% { opacity: 0 } 14.35%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s20 { 0%, 19.03% { opacity: 0 } 19.13%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s22 { 0%, 20.95% { opacity: 0 } 21.04%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s27 { 0%, 25.73% { opacity: 0 } 25.83%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s38 { 0%, 36.25% { opacity: 0 } 36.35%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s40 { 0%, 38.17% { opacity: 0 } 38.26%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s45 { 0%, 42.95% { opacity: 0 } 43.04%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s57 { 0%, 54.43% { opacity: 0 } 54.52%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s62 { 0%, 59.21% { opacity: 0 } 59.3%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s65 { 0%, 62.08% { opacity: 0 } 62.17%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+    @keyframes s69 { 0%, 65.9% { opacity: 0 } 66%, 96.4% { opacity: 1 } 96.5%, 100% { opacity: 0 } }
+
+    /* Typing: a background-colored rect slides off the text one character at a time. */
+    @keyframes type1 { 0%, 1.91%  { transform: translateX(0); animation-timing-function: steps(18, end) } 7.65%, 100%  { transform: translateX(178px) } }
+    @keyframes type3 { 0%, 15.3% { transform: translateX(0); animation-timing-function: steps(8, end) }  18.17%, 100% { transform: translateX(82px) } }
+    @keyframes type5 { 0%, 26.78% { transform: translateX(0); animation-timing-function: steps(30, end) } 35.39%, 100% { transform: translateX(292px) } }
+    @keyframes typec { 0%, 44.96% { transform: translateX(0); animation-timing-function: steps(31, end) } 51.65%, 100% { transform: translateX(300px) } }
+  </style>
+
+  <!-- Terminal -->
+  <rect width="680" height="262" rx="10" fill="#1e1e2e"/>
+  <circle cx="20" cy="18" r="6" fill="#f38ba8"/>
+  <circle cx="40" cy="18" r="6" fill="#f9e2af"/>
+  <circle cx="60" cy="18" r="6" fill="#a6e3a1"/>
+  <text class="title" x="340" y="23" text-anchor="middle">terminal</text>
+
+  <g class="l1">
+    <text x="22" y="66"><tspan class="prompt">$</tspan> <tspan class="cmd">skey</tspan> set API_TOKEN</text>
+    <rect class="cover t1" x="40" y="48" width="178" height="24"/>
+  </g>
+  <text class="note n1" x="400" y="66"># stored in the Keychain</text>
+  <text class="l2" x="22" y="94">API_TOKEN: <tspan class="note"># hidden prompt</tspan></text>
+
+  <g class="l3">
+    <text x="22" y="138"><tspan class="prompt">$</tspan> cat .env</text>
+    <rect class="cover t3" x="40" y="120" width="82" height="24"/>
+  </g>
+  <text class="note n3" x="400" y="138"># committed, no secrets</text>
+  <text class="l4" x="22" y="166">API_TOKEN=<tspan class="ref">skey://API_TOKEN</tspan></text>
+
+  <g class="l5">
+    <text x="22" y="210"><tspan class="prompt">$</tspan> <tspan class="cmd">skey</tspan> run -- printenv API_TOKEN</text>
+    <rect class="cover t5" x="40" y="192" width="292" height="24"/>
+  </g>
+  <text class="note n5" x="400" y="210"># the value is masked</text>
+  <text class="l6 ok" x="22" y="238">&lt;concealed by skey&gt;</text>
+
+  <!-- claude -->
+  <rect y="278" width="680" height="196" rx="10" fill="#1e1e2e"/>
+  <circle cx="20" cy="296" r="6" fill="#f38ba8"/>
+  <circle cx="40" cy="296" r="6" fill="#f9e2af"/>
+  <circle cx="60" cy="296" r="6" fill="#a6e3a1"/>
+  <text class="title" x="340" y="301" text-anchor="middle">claude</text>
+  <g class="c0">
+    <text x="22" y="344"><tspan class="cmd">&gt;</tspan> post the release notes to Slack</text>
+    <rect class="cover tc" x="40" y="326" width="300" height="24"/>
+  </g>
+  <text class="c1" x="22" y="382"><tspan class="tool">●</tspan> Bash(<tspan class="cmd">skey</tspan> run -- python scripts/post.py)</text>
+  <text class="c2" x="22" y="406">  └ Authorization: Bearer <tspan class="ok">&lt;concealed by skey&gt;</tspan></text>
+  <text class="c3" x="22" y="430">    200 OK</text>
+  <text class="c4" x="22" y="460">● Posted to #releases.</text>
+  <text class="note c4" x="380" y="460"># claude never sees the token</text>
+</svg>

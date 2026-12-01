@@ -1,0 +1,5 @@
+/skey
+/skey-arm64
+/skey-amd64
+*.tar.gz
+*_checksums.txt
