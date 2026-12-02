@@ -63,8 +63,6 @@ skey version    print the version
 
 Key names are letters, digits and `_`, not starting with a digit. Values are stored as generic passwords in the login keychain, under service `skey`.
 
-`skey get` prints the value, so an agent that runs it sends the value to its model provider. Use `skey run` from agents.
-
 ## Requirements
 
 macOS (Apple silicon or Intel).
