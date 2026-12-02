@@ -6,8 +6,6 @@
 
 ## Still keeping secrets in plaintext .env files?
 
-Give your agents the keys without giving away the secrets.
-
 <p align="center">
   <img src="assets/demo.svg" alt="skey demo" width="720">
 </p>
