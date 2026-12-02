@@ -44,7 +44,7 @@ skey setup
 
 ## How skey run works
 
-`skey run` reads `.env` in the current directory (or `--env-file FILE`), adds the variables that are not already set, and replaces each `skey://KEY` with the stored value. Those values are shown as `<concealed by skey>` in the command's output, so an agent running it doesn't see them.
+`skey run` reads `.env` in the current directory (or `--env-file FILE`), adds the variables that are not already set, and replaces each `skey://KEY` with the stored value. Those values are shown as `<concealed by skey>` in the command's output, so an agent running it **doesn't see them**.
 
 In CI, set the environment variables and run the script directly. A dotenv loader doesn't override variables that are already set, so the same code works both ways.
 
