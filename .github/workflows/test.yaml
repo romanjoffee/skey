@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   test:
-    name: sanity
+    name: ci
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
