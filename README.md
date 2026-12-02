@@ -28,8 +28,7 @@ brew install romanjoffee/tap/skey
    skey set API_TOKEN
    ```
 
-2. Commit a `.env` that references it.\
-   If `.env` exists, `skey set` adds the line for you:
+2. If `.env` exists, `skey set` adds the line for you. (Commit `.env` into git and remove it from `.gitignore`.)
 
    ```sh
    API_TOKEN=skey://API_TOKEN
