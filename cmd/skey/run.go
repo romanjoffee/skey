@@ -18,29 +18,24 @@ import (
 )
 
 const (
-	// refPrefix marks an environment value as a reference to a skey key,
-	// as in API_TOKEN=skey://API_TOKEN.
+	// refPrefix marks a reference to a stored key: API_TOKEN=skey://API_TOKEN.
 	refPrefix = "skey://"
 
-	// defaultEnvFile is read by run when --env-file is not given, if it exists.
+	// defaultEnvFile is used when --env-file is not given.
 	defaultEnvFile = ".env"
 
-	// mask replaces secret values in the output of run's command.
+	// mask replaces secret values in the command's output.
 	mask = "<concealed by skey>"
 )
 
-// exitStatus is the exit code of the command started by run. main exits with
-// it and prints nothing.
+// exitStatus is the child's exit code. main exits with it silently.
 type exitStatus int
 
 func (e exitStatus) Error() string { return fmt.Sprintf("exit status %d", int(e)) }
 
-// runCommand runs a command with the skey:// references in its environment
-// replaced by the stored values. The environment is skey's own, plus the
-// variables from the env file that are not already set. Secret values are
-// masked in the command's output.
-//
-// args is [--env-file FILE] [--] CMD [ARG...].
+// runCommand runs args ([--env-file FILE] [--] CMD [ARG...]) with the env
+// file's unset variables added, skey:// references resolved, and secret
+// values masked in the output.
 func runCommand(s store.Store, args []string) error {
 	envFile, required := defaultEnvFile, false
 	if len(args) >= 2 && args[0] == "--env-file" {
@@ -83,8 +78,7 @@ func runCommand(s store.Store, args []string) error {
 		return err
 	}
 
-	// Ctrl-C reaches the command directly, through the terminal's process
-	// group. Other signals, such as an agent stopping skey, are passed on.
+	// The child gets Ctrl-C from the terminal itself. Forward the rest.
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	defer signal.Stop(signals)
@@ -110,8 +104,8 @@ func runCommand(s store.Store, args []string) error {
 	return err
 }
 
-// resolveRefs replaces each skey:// reference in env, a list of NAME=VALUE
-// entries, with the stored value. It returns the values it read.
+// resolveRefs replaces skey:// references in env with stored values and
+// returns those values.
 func resolveRefs(s store.Store, env []string) ([]string, error) {
 	var secrets []string
 	for i, v := range env {
@@ -133,10 +127,8 @@ func resolveRefs(s store.Store, env []string) ([]string, error) {
 	return secrets, nil
 }
 
-// readEnvFile returns the variables in a .env file as NAME=VALUE entries.
-// Each line is NAME=VALUE, optionally starting with "export ". Blank lines
-// and lines starting with # are skipped. A value in matching single or double
-// quotes is used as-is without them; otherwise a " #" starts a comment.
+// readEnvFile returns a .env file's variables as NAME=VALUE entries. It
+// accepts "export ", # comments, and quoted values.
 func readEnvFile(path string) ([]string, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -170,8 +162,8 @@ func readEnvFile(path string) ([]string, error) {
 	return env, nil
 }
 
-// addEnvRef adds KEY=skey://KEY to the .env file at path, if the file exists
-// and does not set KEY yet.
+// addEnvRef writes KEY=skey://KEY to the .env file at path, if it exists.
+// It asks before replacing a line that sets KEY to another value.
 func addEnvRef(path, key string) error {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -180,22 +172,34 @@ func addEnvRef(path, key string) error {
 	if err != nil {
 		return err
 	}
-	for line := range strings.Lines(string(data)) {
-		line = strings.TrimPrefix(strings.TrimSpace(line), "export ")
-		if name, _, ok := strings.Cut(line, "="); ok && strings.TrimSpace(name) == key {
+	ref := key + "=" + refPrefix + key
+
+	lines := strings.Split(string(data), "\n")
+	for i, line := range lines {
+		name, value, ok := strings.Cut(strings.TrimPrefix(strings.TrimSpace(line), "export "), "=")
+		if !ok || strings.TrimSpace(name) != key {
+			continue
+		}
+		if strings.TrimSpace(value) == refPrefix+key {
 			return nil
 		}
+		if ok, err := confirm(path + " already sets " + key + ". Replace it with " + ref + "?"); err != nil || !ok {
+			return err
+		}
+		lines[i] = ref
+		return os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0o644)
 	}
-	if err := appendLineOnce(path, key+"="+refPrefix+key); err != nil {
+
+	if err := appendLineOnce(path, ref); err != nil {
 		return err
 	}
-	fmt.Printf("added %s=%s%s to %s\n", key, refPrefix, key, path)
+	fmt.Printf("added %s to %s\n", ref, path)
 	return nil
 }
 
-// maskWriter writes to w with every secret replaced by mask. When output ends
-// with the start of a secret, it holds that part back until more output
-// arrives or Flush is called, so a secret split across writes is still masked.
+// maskWriter writes to w with secrets replaced by mask. It holds back output
+// that ends with the start of a secret, so a secret split across writes is
+// still masked.
 type maskWriter struct {
 	w        io.Writer
 	secrets  []string
@@ -225,8 +229,8 @@ func (m *maskWriter) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-// partialSecret returns the length of the longest end of s that is the start
-// of a secret.
+// partialSecret returns the length of the longest suffix of s that is a
+// prefix of a secret.
 func (m *maskWriter) partialSecret(s string) int {
 	longest := 0
 	for _, secret := range m.secrets {
@@ -240,7 +244,7 @@ func (m *maskWriter) partialSecret(s string) int {
 	return longest
 }
 
-// Flush writes the output held back by Write.
+// Flush writes any held-back output.
 func (m *maskWriter) Flush() error {
 	_, err := io.WriteString(m.w, m.replacer.Replace(m.buf))
 	m.buf = ""

@@ -1,5 +1,6 @@
 # skey - sensitive key
 
+[![Tests](https://img.shields.io/github/actions/workflow/status/romanjoffee/skey/test.yaml?branch=master&style=flat-square&label=tests)](https://github.com/romanjoffee/skey/actions/workflows/test.yaml)
 [![Release](https://img.shields.io/github/actions/workflow/status/romanjoffee/skey/release.yaml?style=flat-square&label=release)](https://github.com/romanjoffee/skey/actions/workflows/release.yaml)
 ![Platform](https://img.shields.io/badge/platform-macOS-blue?style=flat-square)
 
@@ -30,7 +31,7 @@ skey setup
    skey set API_TOKEN
    ```
 
-2. Commit a `.env` that references it. If `.env` exists, `skey set` adds the line for you:
+2. Commit a `.env` that references it. If `.env` exists, `skey set` adds the line for you, and asks before replacing an existing value:
 
    ```sh
    API_TOKEN=skey://API_TOKEN
