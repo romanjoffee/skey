@@ -19,6 +19,10 @@ const (
 
 	// exitItemNotFound is security's exit code for errSecItemNotFound.
 	exitItemNotFound = 44
+
+	// maxCommand is the longest line "security -i" reads in one piece,
+	// newline included. A longer line is split and runs as two commands.
+	maxCommand = 4095
 )
 
 // errNoAccess means the Keychain is blocked, as in Codex's sandbox, where
@@ -43,9 +47,17 @@ func (Keychain) Get(key string) (string, error) {
 // Set stores value for key, replacing any existing value. The value goes to
 // "security -i" over stdin, hex-encoded, so it never shows up in ps.
 func (Keychain) Set(key, value string) error {
-	command := fmt.Sprintf("add-generic-password -U -s %s -a %s -X %s\n",
-		quote(service), quote(key), hex.EncodeToString([]byte(value)))
+	prefix := fmt.Sprintf("add-generic-password -U -s %s -a %s -X ", quote(service), quote(key))
+	if limit := (maxCommand - len(prefix) - 1) / 2; len(value) > limit {
+		return fmt.Errorf("value is %d bytes, the limit is %d", len(value), limit)
+	}
+	command := prefix + hex.EncodeToString([]byte(value)) + "\n"
 	_, _, err := security(strings.NewReader(command), "-i")
+	// security -i stderr can echo the hex-encoded value, so leave it out.
+	var exitErr *exec.ExitError
+	if errors.As(err, &exitErr) {
+		return fmt.Errorf("security add-generic-password: %w", exitErr)
+	}
 	return err
 }
 
