@@ -183,8 +183,13 @@ func addEnvRef(path, key string) error {
 		if strings.TrimSpace(value) == refPrefix+key {
 			return nil
 		}
-		if ok, err := confirm(path + " already sets " + key + ". Replace it with " + ref + "?"); err != nil || !ok {
+		ok, err := confirm(path + " already sets " + key + ". Replace it with " + ref + "?")
+		if err != nil {
 			return err
+		}
+		if !ok {
+			fmt.Fprintf(os.Stderr, "%s not changed: it still sets %s to its old value\n", path, key)
+			return nil
 		}
 		lines[i] = ref
 		return os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0o644)

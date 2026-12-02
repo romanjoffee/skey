@@ -197,6 +197,9 @@ func confirm(question string) (bool, error) {
 	if err != nil && err != io.EOF {
 		return false, fmt.Errorf("read answer: %w", err)
 	}
+	if err == io.EOF {
+		fmt.Fprintln(os.Stderr) // no answer, so end the prompt line
+	}
 	a := strings.ToLower(strings.TrimSpace(answer))
 	return a == "y" || a == "yes", nil
 }
