@@ -179,15 +179,26 @@ func set(s store.Store, key string) error {
 
 // remove deletes key after the user answers y on stdin.
 func remove(s store.Store, key string) error {
-	fmt.Fprintf(os.Stderr, "%s will be permanently deleted from the Keychain. Continue? [y/N] ", key)
-	answer, err := bufio.NewReader(os.Stdin).ReadString('\n')
-	if err != nil && err != io.EOF {
-		return fmt.Errorf("read answer: %w", err)
+	ok, err := confirm(key + " will be permanently deleted from the Keychain. Continue?")
+	if err != nil {
+		return err
 	}
-	if a := strings.ToLower(strings.TrimSpace(answer)); a != "y" && a != "yes" {
+	if !ok {
 		return errors.New("not deleted")
 	}
 	return s.Delete(key)
+}
+
+// confirm prints question to stderr and reports whether the user answers y
+// on stdin.
+func confirm(question string) (bool, error) {
+	fmt.Fprintf(os.Stderr, "%s [y/N] ", question)
+	answer, err := bufio.NewReader(os.Stdin).ReadString('\n')
+	if err != nil && err != io.EOF {
+		return false, fmt.Errorf("read answer: %w", err)
+	}
+	a := strings.ToLower(strings.TrimSpace(answer))
+	return a == "y" || a == "yes", nil
 }
 
 func list(s store.Store) error {

@@ -170,8 +170,9 @@ func readEnvFile(path string) ([]string, error) {
 	return env, nil
 }
 
-// addEnvRef adds KEY=skey://KEY to the .env file at path, if the file exists
-// and does not set KEY yet.
+// addEnvRef sets KEY=skey://KEY in the .env file at path, if the file exists.
+// It adds the line if the file doesn't set KEY, and asks before replacing a
+// line that sets KEY to something else.
 func addEnvRef(path, key string) error {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -180,16 +181,34 @@ func addEnvRef(path, key string) error {
 	if err != nil {
 		return err
 	}
-	for line := range strings.Lines(string(data)) {
-		line = strings.TrimPrefix(strings.TrimSpace(line), "export ")
-		if name, _, ok := strings.Cut(line, "="); ok && strings.TrimSpace(name) == key {
-			return nil
+	ref := key + "=" + refPrefix + key
+
+	lines := strings.Split(string(data), "\n")
+	i := slices.IndexFunc(lines, func(line string) bool {
+		name, _, ok := strings.Cut(strings.TrimPrefix(strings.TrimSpace(line), "export "), "=")
+		return ok && strings.TrimSpace(name) == key
+	})
+	if i < 0 {
+		if err := appendLineOnce(path, ref); err != nil {
+			return err
 		}
+		fmt.Printf("added %s to %s\n", ref, path)
+		return nil
 	}
-	if err := appendLineOnce(path, key+"="+refPrefix+key); err != nil {
+
+	_, value, _ := strings.Cut(lines[i], "=")
+	if strings.TrimSpace(value) == refPrefix+key {
+		return nil
+	}
+	ok, err := confirm(fmt.Sprintf("%s already sets %s. Replace it with %s?", path, key, ref))
+	if err != nil || !ok {
 		return err
 	}
-	fmt.Printf("added %s=%s%s to %s\n", key, refPrefix, key, path)
+	lines[i] = ref
+	if err := os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0o644); err != nil {
+		return err
+	}
+	fmt.Printf("replaced %s in %s\n", key, path)
 	return nil
 }
 

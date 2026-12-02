@@ -30,7 +30,7 @@ skey setup
    skey set API_TOKEN
    ```
 
-2. Commit a `.env` that references it. If `.env` exists, `skey set` adds the line for you:
+2. Commit a `.env` that references it. If `.env` exists, `skey set` adds the line for you, and asks before replacing an existing value:
 
    ```sh
    API_TOKEN=skey://API_TOKEN

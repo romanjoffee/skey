@@ -19,7 +19,7 @@ skey is a macOS CLI that stores secrets in the login Keychain. See README.md for
 ## Decisions
 
 - `set` never takes the value as an argument, so it stays out of `ps`. The Keychain write goes to `security -i` over stdin, hex-encoded.
-- `set` adds `KEY=skey://KEY` to `.env` in the current directory if the file exists and has no `KEY=` line. It never creates `.env` or changes existing lines.
+- `set` writes `KEY=skey://KEY` to `.env` in the current directory if the file exists. It appends the line if there's no `KEY=` line, and asks before replacing one with another value. It never creates `.env`.
 - Agents send command output to their model provider, so agents use `skey run`, which masks secret values, and never `skey get`. The Codex rule allows only `skey run`.
 - `skey run` doesn't override variables that are already set, matching dotenv loaders.
 - Ctrl-C is not forwarded by `skey run`: the child gets it from the terminal's process group. SIGTERM and SIGHUP are forwarded.
