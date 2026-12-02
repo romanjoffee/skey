@@ -44,8 +44,6 @@ brew install romanjoffee/tap/skey
 
 `skey run` reads `.env` in the current directory (or `--env-file FILE`), adds the variables that are not already set, and replaces each `skey://KEY` with the value stored in the macOS Keychain. Those values are shown as `<concealed by skey>` in the command's output, so an agent running it **doesn't see them**.
 
-In CI, set the environment variables and run the script directly.
-
 ## Commands
 
 ```
@@ -53,8 +51,10 @@ skey set KEY    store or replace a value, read from stdin
 skey get KEY    print a value
 skey rm KEY     delete a key
 skey ls         list key names
-skey run [--env-file FILE] [--] CMD [ARG...]
-                run CMD with the skey:// references in .env resolved
+skey run -- COMMAND
+                run COMMAND with the variables in .env
+skey run --env-file FILE -- COMMAND
+                same, reading FILE instead of .env
 skey setup      one-time setup if you use Codex
 skey version    print the version
 ```
