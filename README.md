@@ -10,7 +10,7 @@
   <img src="assets/demo.svg" alt="skey demo" width="720">
 </p>
 
-skey keeps secrets in the macOS Keychain instead of plaintext `.env` files.
+**skey** keeps secrets in the macOS Keychain instead of plaintext `.env` files.
 
 Coding agents (**claude**, **codex**) can run your scripts with the secrets loaded, but never see the values.
 
