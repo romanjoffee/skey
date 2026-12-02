@@ -1,6 +1,6 @@
 # skey - sensitive key
 
-[![CI](https://img.shields.io/github/actions/workflow/status/romanjoffee/skey/test.yaml?branch=master&style=flat-square&label=ci)](https://github.com/romanjoffee/skey/actions/workflows/test.yaml)
+[![CI](https://img.shields.io/github/actions/workflow/status/romanjoffee/skey/ci.yaml?branch=master&style=flat-square&label=ci)](https://github.com/romanjoffee/skey/actions/workflows/ci.yaml)
 [![Release](https://img.shields.io/github/actions/workflow/status/romanjoffee/skey/release.yaml?style=flat-square&label=release)](https://github.com/romanjoffee/skey/actions/workflows/release.yaml)
 ![Platform](https://img.shields.io/badge/platform-macOS-blue?style=flat-square)
 

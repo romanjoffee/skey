@@ -14,7 +14,7 @@ skey is a macOS CLI that stores secrets in the login Keychain. See README.md for
 - `cmd/skey/run.go`: `skey run`: .env parsing, `skey://` resolution, output masking, signal and exit code passing.
 - `cmd/skey/setup.go`: `skey setup`: adds the Codex rule.
 - `internal/store`: the `Store` interface and its Keychain implementation.
-- `.github/`: test and release workflows, release scripts.
+- `.github/`: CI and release workflows, release scripts.
 
 ## Decisions
 
