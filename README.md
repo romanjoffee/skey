@@ -57,7 +57,7 @@ skey rm KEY     delete a key
 skey ls         list key names
 skey run [--env-file FILE] [--] CMD [ARG...]
                 run CMD with the skey:// references in .env resolved
-skey setup      let coding agents (Codex) use skey run
+skey setup      one-time setup if you use Codex
 skey version    print the version
 ```
 
