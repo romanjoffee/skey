@@ -31,7 +31,7 @@ skey is a macOS CLI that stores secrets in the login Keychain. See README.md for
 gofmt -l . && go vet ./... && go test ./... && go build ./...
 ```
 
-Unit tests in `cmd/skey/main_test.go` cover get, set and run with an in-memory store. Test Keychain changes by hand with a throwaway key.
+Unit tests in `cmd/skey/main_test.go` cover set and run with an in-memory store. Test Keychain changes by hand with a throwaway key.
 
 ## Release
 

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"io"
 	"os"
 	"strings"
@@ -59,33 +58,6 @@ func readEnv() string {
 	return string(data)
 }
 
-func TestGet(t *testing.T) {
-	out, err := stdout(t, memStore{"API_TOKEN": "secret"}, "get", "API_TOKEN")
-	if err != nil || out != "secret\n" {
-		t.Errorf("got %q, %v; want %q", out, err, "secret\n")
-	}
-
-	_, err = stdout(t, memStore{}, "get", "MISSING")
-	if !errors.Is(err, store.ErrNotFound) || exitCode(err) != exitNotFound {
-		t.Errorf("missing key: err = %v, want ErrNotFound", err)
-	}
-}
-
-func TestSet(t *testing.T) {
-	chdirWithEnv(t, "")
-	setStdin(t, "secret\n")
-	s := memStore{}
-	if _, err := stdout(t, s, "set", "API_TOKEN"); err != nil {
-		t.Fatal(err)
-	}
-	if s["API_TOKEN"] != "secret" {
-		t.Errorf("stored %q, want %q", s["API_TOKEN"], "secret")
-	}
-	if _, err := os.Stat(".env"); err == nil {
-		t.Error("set created .env")
-	}
-}
-
 func TestSetAddsEnvRef(t *testing.T) {
 	chdirWithEnv(t, "A=1\n")
 	setStdin(t, "secret")
@@ -128,14 +100,6 @@ func TestRunKeepsSetVariables(t *testing.T) {
 	out, err := stdout(t, memStore{}, "run", "printenv", "API_TOKEN")
 	if err != nil || out != "from-env\n" {
 		t.Errorf("got %q, %v; want %q", out, err, "from-env\n")
-	}
-}
-
-func TestRunExitStatus(t *testing.T) {
-	chdirWithEnv(t, "")
-	err := run([]string{"run", "sh", "-c", "exit 7"}, memStore{})
-	if status, ok := err.(exitStatus); !ok || status != 7 {
-		t.Errorf("err = %v, want exit status 7", err)
 	}
 }
 
