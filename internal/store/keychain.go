@@ -14,29 +14,24 @@ import (
 const (
 	securityPath = "/usr/bin/security"
 
-	// service is the Keychain service name shared by every skey item.
-	// Each item's account name is the key.
+	// service is shared by every skey item; the account name is the key.
 	service = "skey"
 
-	// exitItemNotFound is the exit code security returns for a missing item
-	// (errSecItemNotFound, -25300).
+	// exitItemNotFound is security's exit code for errSecItemNotFound.
 	exitItemNotFound = 44
 )
 
-// errNoAccess means security could not reach the Keychain at all, as happens
-// inside sandboxes such as Codex's. security then reports items as not found.
+// errNoAccess means the Keychain is blocked, as in Codex's sandbox, where
+// security reports every item as not found.
 var errNoAccess = errors.New("cannot access the Keychain; if running in a sandbox (such as Codex's), run skey outside it")
 
-// Keychain stores secrets as generic passwords in the macOS login keychain,
-// using the security command-line tool.
+// Keychain stores secrets as generic passwords in the login keychain.
 type Keychain struct{}
 
 var _ Store = Keychain{}
 
-// Get returns the value stored for key.
-//
-// It reads the value with -g rather than -w: -w prints some values as hex
-// with no way to tell them apart from plain values that look like hex.
+// Get returns the value stored for key. It uses -g because -w prints some
+// values as hex, indistinguishable from plain values that look like hex.
 func (Keychain) Get(key string) (string, error) {
 	_, stderr, err := security(nil, "find-generic-password", "-s", service, "-a", key, "-g")
 	if err != nil {
@@ -45,11 +40,8 @@ func (Keychain) Get(key string) (string, error) {
 	return parsePassword(stderr)
 }
 
-// Set stores value for key, replacing any existing value.
-//
-// The value is hex-encoded (-X), so any bytes, including newlines, are
-// stored as-is. The command is sent to "security -i" over stdin, so the
-// value never appears in a process's arguments, where ps could show it.
+// Set stores value for key, replacing any existing value. The value goes to
+// "security -i" over stdin, hex-encoded, so it never shows up in ps.
 func (Keychain) Set(key, value string) error {
 	command := fmt.Sprintf("add-generic-password -U -s %s -a %s -X %s\n",
 		quote(service), quote(key), hex.EncodeToString([]byte(value)))
@@ -63,10 +55,8 @@ func (Keychain) Delete(key string) error {
 	return err
 }
 
-// List returns the stored key names, sorted.
-//
-// It reads item attributes with "security dump-keychain", which does not
-// read secret values.
+// List returns the stored key names, sorted. dump-keychain doesn't read
+// secret values.
 func (Keychain) List() ([]string, error) {
 	dump, _, err := security(nil, "dump-keychain")
 	if err != nil {
@@ -77,7 +67,6 @@ func (Keychain) List() ([]string, error) {
 	return keys, nil
 }
 
-// security runs /usr/bin/security with args and returns its stdout and stderr.
 func security(stdin io.Reader, args ...string) (stdout, stderr string, err error) {
 	var outBuf, errBuf bytes.Buffer
 	cmd := exec.Command(securityPath, args...)
@@ -99,15 +88,12 @@ func security(stdin io.Reader, args ...string) (stdout, stderr string, err error
 	return outBuf.String(), errBuf.String(), nil
 }
 
-// keychainReachable reports whether security can read the keychain search
-// list, which fails when the Keychain service is blocked.
+// keychainReachable reports whether the Keychain is not blocked.
 func keychainReachable() bool {
 	return exec.Command(securityPath, "list-keychains").Run() == nil
 }
 
-// parsePassword returns the value from the "password:" line that
-// "find-generic-password -g" writes to stderr. Printable values are quoted;
-// anything else is hex, followed by an escaped preview:
+// parsePassword returns the value from find-generic-password -g output:
 //
 //	password: "plain value"
 //	password: 0x6C696E65310A6C696E6532  "line1\012line2"
@@ -133,11 +119,8 @@ func parsePassword(out string) (string, error) {
 	return "", errors.New("no password in security output")
 }
 
-// accountsForService returns the account names of the items in a
-// "security dump-keychain" listing whose service is svc.
-//
-// Each item in the listing starts with a `keychain: "..."` line, followed by
-// attribute lines such as:
+// accountsForService returns the accounts of svc's items in dump-keychain
+// output. Each item starts with a `keychain: "..."` line, followed by:
 //
 //	"acct"<blob>="OPENAI_API_KEY"
 //	"svce"<blob>="skey"
@@ -167,9 +150,8 @@ func accountsForService(dump, svc string) []string {
 	return accounts
 }
 
-// attribute returns the value of a dump-keychain line like `"name"<blob>="value"`.
-// It reports false for other attributes and for values that are not plain
-// strings, such as <NULL>.
+// attribute returns the value of a `"name"<blob>="value"` line. It reports
+// false for other names and non-string values such as <NULL>.
 func attribute(line, name string) (string, bool) {
 	value, ok := strings.CutPrefix(line, `"`+name+`"<blob>="`)
 	if !ok {
@@ -178,8 +160,7 @@ func attribute(line, name string) (string, bool) {
 	return strings.CutSuffix(value, `"`)
 }
 
-// quote wraps s in double quotes for a "security -i" command line,
-// escaping backslashes and double quotes.
+// quote double-quotes s for a "security -i" command line.
 func quote(s string) string {
 	s = strings.ReplaceAll(s, `\`, `\\`)
 	s = strings.ReplaceAll(s, `"`, `\"`)
