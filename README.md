@@ -6,11 +6,11 @@
 
 ## Still keeping secrets in plaintext .env files?
 
+**skey** (sensitive key) keeps secrets in the macOS Keychain instead of plaintext `.env` files.
+
 <p align="center">
   <img src="assets/demo.svg" alt="skey demo" width="720">
 </p>
-
-**skey** (sensitive key) keeps secrets in the macOS Keychain instead of plaintext `.env` files.
 
 Coding agents (**claude**, **codex**) can run your scripts with the secrets loaded, but never see the values.
 
@@ -18,7 +18,6 @@ Coding agents (**claude**, **codex**) can run your scripts with the secrets load
 
 ```sh
 brew install romanjoffee/tap/skey
-skey setup
 ```
 
 ## Quick start
@@ -30,7 +29,7 @@ skey setup
    ```
 
 2. Commit a `.env` that references it.\
-   If `.env` exists, `skey set` adds the line for you, and asks before replacing an existing value:
+   If `.env` exists, `skey set` adds the line for you:
 
    ```sh
    API_TOKEN=skey://API_TOKEN
@@ -44,9 +43,9 @@ skey setup
 
 ## How skey run works
 
-`skey run` reads `.env` in the current directory (or `--env-file FILE`), adds the variables that are not already set, and replaces each `skey://KEY` with the stored value. Those values are shown as `<concealed by skey>` in the command's output, so an agent running it **doesn't see them**.
+`skey run` reads `.env` in the current directory (or `--env-file FILE`), adds the variables that are not already set, and replaces each `skey://KEY` with the value stored in the macOS Keychain. Those values are shown as `<concealed by skey>` in the command's output, so an agent running it **doesn't see them**.
 
-In CI, set the environment variables and run the script directly. A dotenv loader doesn't override variables that are already set, so the same code works both ways.
+In CI, set the environment variables and run the script directly.
 
 ## Commands
 
