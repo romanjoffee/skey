@@ -14,7 +14,7 @@ skey is a macOS CLI that stores secrets in the login Keychain. See README.md for
 - `cmd/skey/run.go`: `skey run`: .env parsing, `skey://` resolution, output masking, signal and exit code passing.
 - `cmd/skey/setup.go`: `skey setup`: adds the Codex rule.
 - `internal/store`: the `Store` interface and its Keychain implementation.
-- `.github/`: release workflow and scripts.
+- `.github/`: test and release workflows, release scripts.
 
 ## Decisions
 
@@ -28,10 +28,10 @@ skey is a macOS CLI that stores secrets in the login Keychain. See README.md for
 ## Check before committing
 
 ```sh
-gofmt -l . && go vet ./... && go build ./...
+gofmt -l . && go vet ./... && go test ./... && go build ./...
 ```
 
-Test changes by hand with a throwaway key; there are no unit tests.
+Unit tests in `cmd/skey/main_test.go` cover get, set and run with an in-memory store. Test Keychain changes by hand with a throwaway key.
 
 ## Release
 
