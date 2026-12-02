@@ -104,7 +104,7 @@ func run(args []string, s store.Store) error {
 		case "get":
 			return get(s, key)
 		default:
-			return s.Delete(key)
+			return remove(s, key)
 		}
 	case "ls":
 		if len(args) != 0 {
@@ -175,6 +175,19 @@ func set(s store.Store, key string) error {
 		return err
 	}
 	return addEnvRef(defaultEnvFile, key)
+}
+
+// remove deletes key after the user answers y on stdin.
+func remove(s store.Store, key string) error {
+	fmt.Fprintf(os.Stderr, "%s will be permanently deleted from the Keychain. Continue? [y/N] ", key)
+	answer, err := bufio.NewReader(os.Stdin).ReadString('\n')
+	if err != nil && err != io.EOF {
+		return fmt.Errorf("read answer: %w", err)
+	}
+	if a := strings.ToLower(strings.TrimSpace(answer)); a != "y" && a != "yes" {
+		return errors.New("not deleted")
+	}
+	return s.Delete(key)
 }
 
 func list(s store.Store) error {
